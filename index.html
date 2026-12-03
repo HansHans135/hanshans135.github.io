@@ -213,29 +213,188 @@
         .spotify-glow {
             animation: spotify-glow-pulse 3s ease-in-out infinite;
         }
+
+        /* ===== GSAP FX ===== */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        #preloader-name {
+            font-size: clamp(4rem, 18vw, 14rem);
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            line-height: 1;
+            font-kerning: none;
+        }
+        #preloader-line {
+            width: min(320px, 60vw);
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-top: 2rem;
+            overflow: hidden;
+        }
+        #preloader-line span {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #a855f7, #ec4899);
+            transform: scaleX(0);
+            transform-origin: left;
+        }
+        #preloader-count {
+            position: absolute;
+            right: 2rem;
+            bottom: 1.5rem;
+            font-family: ui-monospace, monospace;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        /* Room for descenders (g, y, p) inside SplitText line/char masks */
+        #contact-title > div,
+        .reveal-header > div {
+            padding-bottom: 0.15em;
+            margin-bottom: -0.15em;
+        }
+
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            z-index: 9000;
+            background: linear-gradient(90deg, #3b82f6, #a855f7, #ec4899);
+            transform: scaleX(0);
+            transform-origin: left;
+            pointer-events: none;
+        }
+
+        #bg-orbs {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.35;
+            will-change: transform;
+        }
+
+        #cursor-ring,
+        #cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 9500;
+            pointer-events: none;
+            border-radius: 50%;
+            opacity: 0;
+        }
+        #cursor-ring {
+            width: 36px;
+            height: 36px;
+            margin: -18px 0 0 -18px;
+            border: 1.5px solid rgba(255, 255, 255, 0.6);
+            mix-blend-mode: difference;
+        }
+        #cursor-dot {
+            width: 6px;
+            height: 6px;
+            margin: -3px 0 0 -3px;
+            background: #fff;
+        }
+
+        .split-mask {
+            overflow: hidden;
+            padding-bottom: 0.08em;
+        }
+        .split-char {
+            display: inline-block;
+            font-kerning: none;
+        }
+
+        .ssh-caret {
+            display: inline-block;
+            width: 0.55em;
+            height: 1em;
+            margin-left: 2px;
+            vertical-align: -0.15em;
+            background: #4ade80;
+        }
+
+        .outline-marquee {
+            font-size: clamp(5rem, 16vw, 13rem);
+            font-weight: 900;
+            line-height: 1;
+            white-space: nowrap;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.07);
+            letter-spacing: -0.03em;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #preloader, #cursor-ring, #cursor-dot { display: none; }
+        }
     </style>
 </head>
 
 <body class="antialiased">
 
+    <!-- Preloader -->
+    <div id="preloader" aria-hidden="true">
+        <div id="preloader-name">Hans</div>
+        <div id="preloader-line"><span></span></div>
+        <div id="preloader-count">000</div>
+    </div>
+    <script>
+        // Failsafe: never leave the preloader up if a script fails to load
+        // (only when the main script never started — a backgrounded tab can legitimately pause the intro)
+        setTimeout(() => {
+            if (window.__fxStarted) return;
+            document.getElementById('preloader')?.remove();
+        }, 6000);
+    </script>
+
+    <!-- Scroll progress / cursor / ambient orbs -->
+    <div id="scroll-progress" aria-hidden="true"></div>
+    <div id="cursor-ring" aria-hidden="true"></div>
+    <div id="cursor-dot" aria-hidden="true"></div>
+    <div id="bg-orbs" aria-hidden="true">
+        <div class="orb" style="width:520px;height:520px;background:#3b82f6;top:-10%;left:-10%"></div>
+        <div class="orb" style="width:440px;height:440px;background:#a855f7;top:40%;right:-12%"></div>
+        <div class="orb" style="width:380px;height:380px;background:#ec4899;bottom:-10%;left:30%"></div>
+    </div>
+
     <!-- About Section (Bento Grid Style) -->
-    <section id="about" class="pt-8 pb-24 px-6 relative z-10 bg-black">
+    <section id="about" class="pt-8 pb-24 px-6 relative z-10">
         <div class="max-w-6xl mx-auto">
             <div class="mb-16">
                 <h2 class="text-3xl md:text-5xl font-bold mb-4 reveal-header">About Me.</h2>
                 <div class="h-1 w-20 bg-blue-500 rounded-full reveal-line origin-left"></div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 grid-rows-auto">
+            <div id="bento" class="grid grid-cols-1 md:grid-cols-3 gap-6 grid-rows-auto">
                 <!-- Profile Card -->
                 <div
                     class="glass-panel p-8 rounded-3xl md:col-span-2 hover:bg-gray-900/50 transition-colors duration-500 group gs-reveal">
                     <div class="flex flex-col md:flex-row items-center gap-8">
-                        <div class="relative w-32 h-32 md:w-40 md:h-40 shrink-0">
+                        <div class="relative w-32 h-32 md:w-40 md:h-40 shrink-0" id="avatar-wrap">
                             <!-- GitHub Avatar automatically fetched -->
                             <!-- https://hans0805.me/img/avatar.jpg -->
                             <img src="https://github.com/HansHans135.png" alt="Hans"
                                 class="rounded-full w-full h-full object-cover border-4 border-gray-800 shadow-2xl group-hover:scale-105 transition-transform duration-500">
+                            <div id="status-ping"
+                                class="absolute bottom-2 right-2 bg-green-500 w-4 h-4 rounded-full"></div>
                             <div
                                 class="absolute bottom-2 right-2 bg-green-500 w-4 h-4 rounded-full border-2 border-black">
                             </div>
@@ -245,7 +404,7 @@
                             <p class="text-gray-400 leading-relaxed mb-4">
                                 Hi there! I'm Hans, a student passionate about technology and software development.
                             </p>
-                            <div class="flex flex-wrap gap-3">
+                            <div class="flex flex-wrap gap-3" id="profile-tags">
                                 <span
                                     class="px-3 py-1 rounded-full bg-gray-800 text-xs text-gray-300 border border-gray-700">Web
                                     Dev</span>
@@ -257,37 +416,37 @@
                                     Lead</span>
                             </div>
                             <!-- Social Links -->
-                            <div class="flex items-center gap-2 mt-5 flex-wrap">
+                            <div class="flex items-center gap-2 mt-5 flex-wrap" id="social-links">
                                 <a href="https://www.instagram.com/08.hans_" target="_blank" title="Instagram"
-                                    class="w-9 h-9 rounded-xl bg-gray-800 flex items-center justify-center text-gray-400 hover:text-pink-400 hover:bg-gray-700 transition-all duration-300 border border-gray-700">
+                                    class="w-9 h-9 rounded-xl bg-gray-800 flex items-center justify-center text-gray-400 hover:text-pink-400 hover:bg-gray-700 transition-colors duration-300 border border-gray-700 magnetic">
                                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                         <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                                     </svg>
                                 </a>
                                 <a href="https://t.me/hans0805" target="_blank" title="Telegram"
-                                    class="w-9 h-9 rounded-xl bg-gray-800 flex items-center justify-center text-gray-400 hover:text-sky-400 hover:bg-gray-700 transition-all duration-300 border border-gray-700">
+                                    class="w-9 h-9 rounded-xl bg-gray-800 flex items-center justify-center text-gray-400 hover:text-sky-400 hover:bg-gray-700 transition-colors duration-300 border border-gray-700 magnetic">
                                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                         <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
                                     </svg>
                                 </a>
                                 <a href="https://github.com/HansHans135" target="_blank" title="GitHub"
-                                    class="w-9 h-9 rounded-xl bg-gray-800 flex items-center justify-center text-gray-400 hover:text-white hover:bg-gray-700 transition-all duration-300 border border-gray-700">
+                                    class="w-9 h-9 rounded-xl bg-gray-800 flex items-center justify-center text-gray-400 hover:text-white hover:bg-gray-700 transition-colors duration-300 border border-gray-700 magnetic">
                                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                         <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
                                     </svg>
                                 </a>
                                 <a href="mailto:hi@hans0805.me" title="Email"
-                                    class="w-9 h-9 rounded-xl bg-gray-800 flex items-center justify-center text-gray-400 hover:text-yellow-400 hover:bg-gray-700 transition-all duration-300 border border-gray-700">
+                                    class="w-9 h-9 rounded-xl bg-gray-800 flex items-center justify-center text-gray-400 hover:text-yellow-400 hover:bg-gray-700 transition-colors duration-300 border border-gray-700 magnetic">
                                     <i data-lucide="mail" class="w-4 h-4"></i>
                                 </a>
                                 <a href="https://steamcommunity.com/profiles/76561199186146901" target="_blank" title="Steam"
-                                    class="w-9 h-9 rounded-xl bg-gray-800 flex items-center justify-center text-gray-400 hover:text-blue-300 hover:bg-gray-700 transition-all duration-300 border border-gray-700">
+                                    class="w-9 h-9 rounded-xl bg-gray-800 flex items-center justify-center text-gray-400 hover:text-blue-300 hover:bg-gray-700 transition-colors duration-300 border border-gray-700 magnetic">
                                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                         <path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.029 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.248-1.878-.03l1.522.63c.956.4 1.409 1.497 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.252 0-2.265-1.014-2.265-2.265z"/>
                                     </svg>
                                 </a>
                                 <a href="https://open.spotify.com/user/wvayxxd86jimfsajg4d595nq5" target="_blank" title="Spotify"
-                                    class="w-9 h-9 rounded-xl bg-gray-800 flex items-center justify-center text-gray-400 hover:text-green-400 hover:bg-gray-700 transition-all duration-300 border border-gray-700">
+                                    class="w-9 h-9 rounded-xl bg-gray-800 flex items-center justify-center text-gray-400 hover:text-green-400 hover:bg-gray-700 transition-colors duration-300 border border-gray-700 magnetic">
                                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                         <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
                                     </svg>
@@ -445,7 +604,7 @@
                 <!-- Location / Team -->
                 <div class="glass-panel p-8 rounded-3xl gs-reveal">
                     <div class="h-full flex flex-col justify-center items-center text-center">
-                        <i data-lucide="map-pin" class="w-8 h-8 text-red-400 mb-2"></i>
+                        <i data-lucide="map-pin" class="w-8 h-8 text-red-400 mb-2 pin-bounce"></i>
                         <h3 class="text-lg font-bold">New Taipei City, Taiwan</h3>
                         <p class="text-sm text-gray-500">Available for remote work</p>
                     </div>
@@ -456,7 +615,7 @@
                     <div class="h-full flex flex-col justify-center items-center text-center">
                         <i data-lucide="terminal" class="w-8 h-8 text-green-400 mb-2"></i>
                         <h3 class="text-lg font-bold">SSH Access</h3>
-                        <p class="text-sm text-gray-500 font-mono">ssh ssh.hans0805.me</p>
+                        <p class="text-sm text-gray-500 font-mono"><span class="text-green-400">$</span> <span id="ssh-cmd">ssh ssh.hans0805.me</span><span class="ssh-caret" aria-hidden="true"></span></p>
                     </div>
                 </div>
 
@@ -525,7 +684,7 @@
                             <div class="flex flex-col md:flex-row gap-6 items-center md:items-center">
 
                                 <!-- Vinyl Record -->
-                                <div class="relative shrink-0" style="width:120px;height:120px">
+                                <div class="relative shrink-0" id="vinyl-wrap" style="width:120px;height:120px">
                                     <!-- Glow -->
                                     <div class="absolute inset-0 rounded-full spotify-glow" style="background:radial-gradient(circle,rgba(29,185,84,.5) 0%,transparent 70%)"></div>
                                     <!-- Disc -->
@@ -578,9 +737,12 @@
 
     <!-- Contact Section -->
     <section id="contact"
-        class="min-h-[80vh] flex flex-col justify-center items-center text-center px-6 relative bg-gradient-to-b from-black to-gray-900">
+        class="min-h-[80vh] flex flex-col justify-center items-center text-center px-6 relative overflow-hidden bg-gradient-to-b from-transparent to-gray-900">
+        <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 pointer-events-none select-none" aria-hidden="true">
+            <div class="outline-marquee" id="outline-marquee">HANS · BACKEND · DEVELOPER · HANS · BACKEND · DEVELOPER ·</div>
+        </div>
         <div class="max-w-4xl mx-auto z-10">
-            <h2 class="text-5xl md:text-8xl font-bold mb-8 tracking-tighter reveal-footer-text">Let's work <br />
+            <h2 class="text-5xl md:text-8xl font-bold mb-8 tracking-tighter" id="contact-title">Let's work <br />
                 together.</h2>
             <p class="text-xl text-gray-400 mb-12 max-w-2xl mx-auto reveal-footer-text delay-100">
                 有有趣的專案想法？或者只是想聊聊技術？<br>
@@ -589,15 +751,15 @@
 
             <div class="flex flex-col md:flex-row gap-6 justify-center items-center reveal-footer-text delay-200">
                 <a href="mailto:hi@hans0805.me"
-                    class="px-8 py-4 bg-white text-black rounded-full font-bold text-lg hover:scale-105 transition-transform duration-300">
+                    class="px-8 py-4 bg-white text-black rounded-full font-bold text-lg magnetic">
                     Email Me
                 </a>
                 <a href="./me.pdf" target="_blank"
-                    class="px-8 py-4 glass-panel rounded-full font-bold text-lg hover:bg-white/10 transition-colors flex items-center gap-2">
+                    class="px-8 py-4 glass-panel rounded-full font-bold text-lg hover:bg-white/10 transition-colors flex items-center gap-2 magnetic">
                     View Resume <i data-lucide="users" class="w-4 h-4"></i>
                 </a>
                 <a href="https://sponsor.hans0805.me/" target="_blank" rel="noopener noreferrer"
-                    class="px-8 py-4 glass-panel rounded-full font-bold text-lg hover:bg-white/10 transition-colors flex items-center gap-2">
+                    class="px-8 py-4 glass-panel rounded-full font-bold text-lg hover:bg-white/10 transition-colors flex items-center gap-2 magnetic">
                     Buy Me a Coffee <i data-lucide="coffee" class="w-4 h-4"></i>
                 </a>
             </div>
@@ -621,17 +783,39 @@
 
     <!-- Scripts -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="https://unpkg.com/@studio-freight/lenis@1.0.29/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrambleTextPlugin.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
 
     <script>
         // Initialize Icons
         lucide.createIcons();
 
+        gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin);
+        const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
         // ===== Spotify Now Playing (Lanyard API) =====
         let spotifyTimestamps = null;
         let spotifyProgressRAF = null;
+        let lastSpotifySong = null;
+
+        function animateSpotifyTrackChange(spotify) {
+            if (spotify.song === lastSpotifySong) return;
+            lastSpotifySong = spotify.song;
+            if (prefersReducedMotion()) return;
+            gsap.to('#spotify-song', {
+                duration: 1.2,
+                scrambleText: { text: spotify.song, chars: 'upperAndLowerCase', speed: 0.5 }
+            });
+            gsap.fromTo('#vinyl-wrap',
+                { scale: 0.4, rotation: -120, autoAlpha: 0 },
+                { scale: 1, rotation: 0, autoAlpha: 1, duration: 1.2, ease: 'elastic.out(1, 0.5)' });
+            gsap.fromTo(['#spotify-artist', '#spotify-album-name'],
+                { x: -20, autoAlpha: 0 },
+                { x: 0, autoAlpha: 1, stagger: 0.1, duration: 0.6, ease: 'power3.out', delay: 0.3 });
+        }
 
         function fmtMs(ms) {
             const s = Math.floor(ms / 1000);
@@ -670,6 +854,7 @@
             document.getElementById('spotify-not-playing').classList.add('hidden');
             const playingEl = document.getElementById('spotify-playing');
             playingEl.classList.remove('hidden');
+            animateSpotifyTrackChange(spotify);
 
             // EQ bars
             const eq = document.getElementById('spotify-eq');
@@ -700,6 +885,7 @@
             vinyl.classList.add('vinyl-paused');
 
             spotifyTimestamps = null;
+            lastSpotifySong = null;
             if (spotifyProgressRAF) cancelAnimationFrame(spotifyProgressRAF);
         }
 
@@ -716,67 +902,234 @@
         setInterval(updateSpotifyStatus, 10000);
 
         // 1. Initialize Lenis (Smooth Scroll)
-        const lenis = new Lenis({
+        // Optional: if the Lenis CDN fails, fall back to native scrolling instead of breaking every animation
+        const lenis = window.Lenis ? new Lenis({
             duration: 1.2,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            direction: 'vertical',
-            gestureDirection: 'vertical',
-            smooth: true,
-            mouseMultiplier: 1,
-            smoothTouch: false,
+            orientation: 'vertical',
+            gestureOrientation: 'vertical',
+            smoothWheel: true,
+            wheelMultiplier: 1,
             touchMultiplier: 2,
-        });
+        }) : null;
 
-        function raf(time) {
-            lenis.raf(time);
-            requestAnimationFrame(raf);
+        // Sync Lenis with GSAP's ticker so ScrollTrigger sees every smooth-scroll frame
+        if (lenis) {
+            lenis.on('scroll', ScrollTrigger.update);
+            gsap.ticker.add((time) => lenis.raf(time * 1000));
+            gsap.ticker.lagSmoothing(0);
         }
-        requestAnimationFrame(raf);
-
-        // Sync GSAP with Lenis
-        gsap.registerPlugin(ScrollTrigger);
 
         // 2. Animations
+        const preloaderEl = document.getElementById('preloader');
+        const removePreloader = () => preloaderEl?.remove();
 
-        // About Section Reveal
-        gsap.utils.toArray('.gs-reveal').forEach((elem) => {
-            gsap.from(elem, {
-                scrollTrigger: {
-                    trigger: elem,
-                    start: "top 85%",
-                    toggleActions: "play none none reverse"
-                },
-                y: 50,
-                opacity: 0,
-                duration: 1,
-                ease: "power3.out"
+        const mm = gsap.matchMedia();
+
+        // Reduced motion: skip the intro entirely, leave content static
+        mm.add('(prefers-reduced-motion: reduce)', removePreloader);
+
+        mm.add('(prefers-reduced-motion: no-preference)', () => {
+            // ---- Initial hidden states (set before first paint of content) ----
+            gsap.set('.gs-reveal', { autoAlpha: 0, y: 90, rotationX: -18, scale: 0.94, transformPerspective: 1000, transformOrigin: '50% 100%' });
+
+            const headerSplit = SplitText.create('.reveal-header', { type: 'chars', mask: 'chars' });
+            gsap.set(headerSplit.chars, { yPercent: 110, rotation: 12 });
+            gsap.set('.reveal-line', { scaleX: 0 });
+
+            // ---- Intro: runs after the preloader wipes away ----
+            function intro() {
+                const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+                tl.to(headerSplit.chars, { yPercent: 0, rotation: 0, stagger: 0.04, duration: 1 })
+                  .to('.reveal-line', { scaleX: 1, duration: 1.2, ease: 'expo.inOut' }, '<0.2');
+
+                // Bento cards rise in 3D as they enter, in batches
+                ScrollTrigger.batch('.gs-reveal', {
+                    start: 'top 88%',
+                    once: true,
+                    onEnter: (els) => gsap.to(els, {
+                        autoAlpha: 1, y: 0, rotationX: 0, scale: 1,
+                        duration: 1.2, stagger: 0.12, ease: 'power4.out'
+                    })
+                });
+
+                // Profile details pop after the card lands
+                tl.from('#avatar-wrap', { scale: 0, rotation: -90, duration: 1.4, ease: 'elastic.out(1, 0.55)' }, 0.3)
+                  .from('#profile-tags > span', { scale: 0, autoAlpha: 0, stagger: 0.08, duration: 0.6, ease: 'back.out(2.5)' }, 0.6)
+                  .from('#social-links > a', { y: 30, autoAlpha: 0, rotation: -15, stagger: 0.06, duration: 0.7, ease: 'back.out(2)' }, 0.75);
+            }
+
+            // ---- Preloader ----
+            if (preloaderEl) {
+                window.__fxStarted = true;
+                lenis?.stop();
+                const nameSplit = SplitText.create('#preloader-name', { type: 'chars', mask: 'chars' });
+                const counter = { v: 0 };
+                const countEl = document.getElementById('preloader-count');
+
+                gsap.timeline({
+                    onComplete: () => { removePreloader(); lenis?.start(); }
+                })
+                    .from(nameSplit.chars, { yPercent: 120, stagger: 0.07, duration: 0.9, ease: 'power4.out' })
+                    .to('#preloader-line span', { scaleX: 1, duration: 1.1, ease: 'power2.inOut' }, 0.2)
+                    .to(counter, {
+                        v: 100, duration: 1.1, ease: 'power2.inOut',
+                        onUpdate: () => { countEl.textContent = String(Math.round(counter.v)).padStart(3, '0'); }
+                    }, 0.2)
+                    .to(nameSplit.chars, { yPercent: -120, stagger: 0.04, duration: 0.6, ease: 'power3.in' }, '+=0.15')
+                    .to(['#preloader-line', '#preloader-count'], { autoAlpha: 0, duration: 0.3 }, '<')
+                    .to(preloaderEl, { yPercent: -100, duration: 0.9, ease: 'power4.inOut' }, '-=0.15')
+                    .add(intro, '-=0.5');
+            } else {
+                intro();
+            }
+
+            // ---- Scroll progress bar ----
+            gsap.to('#scroll-progress', {
+                scaleX: 1, ease: 'none',
+                scrollTrigger: { start: 0, end: 'max', scrub: 0.3 }
             });
+
+            // ---- Ambient orbs: random drift + scroll parallax ----
+            gsap.utils.toArray('.orb').forEach((orb, i) => {
+                gsap.to(orb, {
+                    x: 'random(-160, 160)', y: 'random(-120, 120)', scale: 'random(0.8, 1.25)',
+                    duration: 'random(7, 12)', ease: 'sine.inOut',
+                    repeat: -1, yoyo: true, repeatRefresh: true
+                });
+                gsap.to(orb, {
+                    yPercent: (i % 2 ? -1 : 1) * 60, ease: 'none',
+                    scrollTrigger: { start: 0, end: 'max', scrub: 1 }
+                });
+            });
+
+            // ---- Bento grid skews with scroll velocity ----
+            const skewTo = gsap.quickTo('#bento', 'skewY', { duration: 0.5, ease: 'power3' });
+            const settleSkew = gsap.delayedCall(0.12, () => skewTo(0)).pause();
+            ScrollTrigger.create({
+                trigger: '#bento',
+                start: 'top bottom',
+                end: 'bottom top',
+                onUpdate: (self) => {
+                    skewTo(gsap.utils.clamp(-4, 4, self.getVelocity() / -350));
+                    settleSkew.restart(true);
+                }
+            });
+
+            // ---- Small looping details ----
+            gsap.to('.pin-bounce', { y: -8, duration: 0.7, ease: 'power1.inOut', repeat: -1, yoyo: true });
+            gsap.fromTo('#status-ping', { scale: 1, autoAlpha: 0.8 }, { scale: 2.6, autoAlpha: 0, duration: 1.6, ease: 'power2.out', repeat: -1 });
+            gsap.to('.ssh-caret', { autoAlpha: 0, duration: 0.5, ease: 'steps(1)', repeat: -1, yoyo: true });
+
+            // SSH command decodes like a terminal when it scrolls in
+            const sshEl = document.getElementById('ssh-cmd');
+            const sshText = sshEl.textContent;
+            sshEl.textContent = '';
+            ScrollTrigger.create({
+                trigger: sshEl,
+                start: 'top 90%',
+                once: true,
+                onEnter: () => gsap.to(sshEl, {
+                    duration: 1.6, delay: 0.4,
+                    scrambleText: { text: sshText, chars: '01<>/\\{}[]#$%', revealDelay: 0.3, speed: 0.6 }
+                })
+            });
+
+            // GitHub card title scrambles on hover
+            const ghCard  = document.querySelector('a[href="https://github.com/HansHans135"].glass-panel');
+            const ghTitle = ghCard?.querySelector('h3');
+            const onGhEnter = () => gsap.to(ghTitle, { duration: 0.8, scrambleText: { text: 'GitHub Profile', chars: 'XO10', speed: 0.8 } });
+            ghCard?.addEventListener('mouseenter', onGhEnter);
+
+            // ---- Contact: split headline rises with scroll ----
+            const contactSplit = SplitText.create('#contact-title', { type: 'chars, lines', mask: 'lines' });
+            gsap.from(contactSplit.chars, {
+                yPercent: 120, rotation: 8, stagger: 0.025, ease: 'power3.out',
+                // clamp() keeps the range reachable — this page is short, so 'top 25%' may be past max scroll
+                scrollTrigger: { trigger: '#contact', start: 'clamp(top 80%)', end: 'clamp(top 25%)', scrub: 1 }
+            });
+            gsap.fromTo('.reveal-footer-text', { y: 60, autoAlpha: 0 }, {
+                scrollTrigger: { trigger: '#contact', start: 'clamp(top 55%)', once: true },
+                y: 0, autoAlpha: 1, stagger: 0.12, duration: 1.2, ease: 'power3.out'
+            });
+            gsap.fromTo('#outline-marquee', { xPercent: 0 }, {
+                xPercent: -35, ease: 'none',
+                scrollTrigger: { trigger: '#contact', start: 'top bottom', end: 'bottom top', scrub: 1 }
+            });
+
+            return () => {
+                ghCard?.removeEventListener('mouseenter', onGhEnter);
+                skewTo(0);
+            };
         });
 
-        // Footer Reveal
-        gsap.from(".reveal-footer-text", {
-            scrollTrigger: {
-                trigger: "#contact",
-                start: "top 70%",
-            },
-            y: 60,
-            opacity: 0,
-            stagger: 0.1,
-            duration: 1.2,
-            ease: "power3.out"
-        });
+        // Pointer-only effects: custom cursor, 3D card tilt, magnetic buttons
+        mm.add('(prefers-reduced-motion: no-preference) and (pointer: fine)', () => {
+            const cleanups = [];
+            const on = (el, type, fn) => { el.addEventListener(type, fn); cleanups.push(() => el.removeEventListener(type, fn)); };
 
-        // Header Line Reveal
-        gsap.utils.toArray('.reveal-line').forEach((line) => {
-            gsap.from(line, {
-                scrollTrigger: {
-                    trigger: line,
-                    start: "top 85%",
-                },
-                scaleX: 0,
-                duration: 1.5,
-                ease: "power3.inOut"
+            // Cursor
+            const ring = document.getElementById('cursor-ring');
+            const dot  = document.getElementById('cursor-dot');
+            const ringX = gsap.quickTo(ring, 'x', { duration: 0.45, ease: 'power3' });
+            const ringY = gsap.quickTo(ring, 'y', { duration: 0.45, ease: 'power3' });
+            const dotX  = gsap.quickTo(dot, 'x', { duration: 0.1, ease: 'power3' });
+            const dotY  = gsap.quickTo(dot, 'y', { duration: 0.1, ease: 'power3' });
+            let cursorShown = false;
+            on(window, 'mousemove', (e) => {
+                if (!cursorShown) {
+                    cursorShown = true;
+                    gsap.set([ring, dot], { x: e.clientX, y: e.clientY });
+                    gsap.to([ring, dot], { autoAlpha: 1, duration: 0.3 });
+                }
+                ringX(e.clientX); ringY(e.clientY);
+                dotX(e.clientX);  dotY(e.clientY);
             });
+            on(document, 'mouseleave', () => { cursorShown = false; gsap.to([ring, dot], { autoAlpha: 0, duration: 0.3 }); });
+            document.querySelectorAll('a, button').forEach((el) => {
+                on(el, 'mouseenter', () => {
+                    gsap.to(ring, { scale: 1.8, backgroundColor: 'rgba(255,255,255,1)', borderColor: 'rgba(255,255,255,0)', duration: 0.3 });
+                    gsap.to(dot, { scale: 0, duration: 0.2 });
+                });
+                on(el, 'mouseleave', () => {
+                    gsap.to(ring, { scale: 1, backgroundColor: 'rgba(255,255,255,0)', borderColor: 'rgba(255,255,255,0.6)', duration: 0.3 });
+                    gsap.to(dot, { scale: 1, duration: 0.2 });
+                });
+            });
+
+            // 3D tilt on bento cards
+            document.querySelectorAll('#about .glass-panel').forEach((card) => {
+                const rx = gsap.quickTo(card, 'rotationX', { duration: 0.6, ease: 'power3' });
+                const ry = gsap.quickTo(card, 'rotationY', { duration: 0.6, ease: 'power3' });
+                on(card, 'mousemove', (e) => {
+                    const r = card.getBoundingClientRect();
+                    const amp = Math.min(1, 500 / r.width); // wide cards tilt less
+                    rx(((e.clientY - r.top) / r.height - 0.5) * -10 * amp);
+                    ry(((e.clientX - r.left) / r.width - 0.5) * 12 * amp);
+                });
+                on(card, 'mouseleave', () => { rx(0); ry(0); });
+            });
+
+            // Magnetic buttons
+            document.querySelectorAll('.magnetic').forEach((el) => {
+                const mx = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3' });
+                const my = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' });
+                on(el, 'mousemove', (e) => {
+                    const r = el.getBoundingClientRect();
+                    mx((e.clientX - (r.left + r.width / 2)) * 0.35);
+                    my((e.clientY - (r.top + r.height / 2)) * 0.35);
+                });
+                on(el, 'mouseenter', () => gsap.to(el, { scale: 1.08, duration: 0.4, ease: 'back.out(3)' }));
+                on(el, 'mouseleave', () => {
+                    mx(0); my(0);
+                    gsap.to(el, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.4)' });
+                });
+            });
+
+            return () => {
+                cleanups.forEach((fn) => fn());
+                gsap.set([ring, dot], { autoAlpha: 0 });
+            };
         });
 
         // External Link Portal Animation

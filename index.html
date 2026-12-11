@@ -386,37 +386,43 @@
             <div id="bento" class="grid grid-cols-1 md:grid-cols-3 gap-6 grid-rows-auto">
                 <!-- Profile Card -->
                 <div
-                    class="glass-panel p-8 rounded-3xl md:col-span-2 hover:bg-gray-900/50 transition-colors duration-500 group gs-reveal">
-                    <div class="flex flex-col md:flex-row items-center gap-8">
+                    class="glass-panel rounded-3xl md:row-span-3 hover:bg-gray-900/50 transition-colors duration-500 group gs-reveal flex flex-col">
+                    <!-- Cover photo (Facebook style) -->
+                    <div class="relative h-40 md:h-44 shrink-0 overflow-hidden">
+                        <img src="img/banner.png" alt="" aria-hidden="true"
+                            class="w-full h-full object-cover object-[center_35%] group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black/40 pointer-events-none"></div>
+                    </div>
+                    <div class="relative z-[1] flex-1 flex flex-col items-center text-center px-8 pb-8 -mt-11 md:-mt-14">
                         <div class="relative w-32 h-32 md:w-40 md:h-40 shrink-0" id="avatar-wrap">
                             <!-- GitHub Avatar automatically fetched -->
                             <!-- https://hans0805.me/img/avatar.jpg -->
                             <img src="https://github.com/HansHans135.png" alt="Hans"
-                                class="rounded-full w-full h-full object-cover border-4 border-gray-800 shadow-2xl group-hover:scale-105 transition-transform duration-500">
+                                class="rounded-full w-full h-full object-cover border-4 border-[#1d1d1f] shadow-2xl group-hover:scale-105 transition-transform duration-500">
                             <div id="status-ping"
                                 class="absolute bottom-2 right-2 bg-green-500 w-4 h-4 rounded-full"></div>
                             <div
                                 class="absolute bottom-2 right-2 bg-green-500 w-4 h-4 rounded-full border-2 border-black">
                             </div>
                         </div>
-                        <div>
+                        <div class="mt-4 flex-1 flex flex-col items-center justify-center">
                             <h3 class="text-2xl font-bold mb-2">Hans</h3>
                             <p class="text-gray-400 leading-relaxed mb-4">
                                 Hi there! I'm Hans, a student passionate about technology and software development.
                             </p>
-                            <div class="flex flex-wrap gap-3" id="profile-tags">
+                            <div class="flex flex-wrap justify-center gap-3" id="profile-tags">
                                 <span
                                     class="px-3 py-1 rounded-full bg-gray-800 text-xs text-gray-300 border border-gray-700">Web
                                     Dev</span>
                                 <span
                                     class="px-3 py-1 rounded-full bg-gray-800 text-xs text-gray-300 border border-gray-700">Backend
-                                    Architecture</span>
+                                    </span>
                                 <span
                                     class="px-3 py-1 rounded-full bg-gray-800 text-xs text-gray-300 border border-gray-700">Team
                                     Lead</span>
                             </div>
                             <!-- Social Links -->
-                            <div class="flex items-center gap-2 mt-5 flex-wrap" id="social-links">
+                            <div class="flex items-center justify-center gap-2 mt-5 flex-wrap" id="social-links">
                                 <a href="https://www.instagram.com/08.hans_" target="_blank" title="Instagram"
                                     class="w-9 h-9 rounded-xl bg-gray-800 flex items-center justify-center text-gray-400 hover:text-pink-400 hover:bg-gray-700 transition-colors duration-300 border border-gray-700 magnetic">
                                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -457,7 +463,7 @@
                 </div>
 
                 <!-- Stats/Tech Stack -->
-                <div class="glass-panel p-8 rounded-3xl flex flex-col justify-between gs-reveal delay-100">
+                <div class="glass-panel p-8 rounded-3xl md:col-span-2 flex flex-col justify-between gs-reveal">
                     <div>
                         <i data-lucide="code-2" class="w-10 h-10 text-blue-400 mb-4"></i>
                         <h4 class="text-xl font-bold">Tech Stack</h4>
@@ -602,7 +608,7 @@
 
 
                 <!-- Location / Team -->
-                <div class="glass-panel p-8 rounded-3xl gs-reveal">
+                <div class="glass-panel p-8 rounded-3xl md:col-start-2 gs-reveal">
                     <div class="h-full flex flex-col justify-center items-center text-center">
                         <i data-lucide="map-pin" class="w-8 h-8 text-red-400 mb-2 pin-bounce"></i>
                         <h3 class="text-lg font-bold">New Taipei City, Taiwan</h3>
@@ -611,7 +617,7 @@
                 </div>
 
                 <!-- SSH Access -->
-                <div class="glass-panel p-8 rounded-3xl gs-reveal delay-100">
+                <div class="glass-panel p-8 rounded-3xl md:col-start-2 gs-reveal">
                     <div class="h-full flex flex-col justify-center items-center text-center">
                         <i data-lucide="terminal" class="w-8 h-8 text-green-400 mb-2"></i>
                         <h3 class="text-lg font-bold">SSH Access</h3>
@@ -621,11 +627,14 @@
 
                 <!-- GitHub Link Large -->
                 <a href="https://github.com/HansHans135" target="_blank"
-                    class="glass-panel p-8 rounded-3xl group relative overflow-hidden gs-reveal delay-200 cursor-pointer">
+                    class="glass-panel p-8 rounded-3xl md:col-start-3 md:row-start-2 md:row-span-2 group relative overflow-hidden gs-reveal cursor-pointer">
                     <div
                         class="absolute inset-0 bg-gradient-to-r from-gray-900 to-black opacity-0 group-hover:opacity-100 transition-opacity duration-500">
                     </div>
-                    <div class="relative z-10 flex justify-between items-center h-full">
+                    <svg class="absolute -bottom-6 -right-6 w-40 h-40 text-white opacity-[0.04] group-hover:opacity-[0.08] transition-opacity duration-500 pointer-events-none" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+                    </svg>
+                    <div class="relative z-10 flex justify-between items-center h-full -translate-y-4">
                         <div>
                             <p class="text-gray-400 text-sm mb-1">Check out my code</p>
                             <h3 class="text-3xl font-bold text-white">GitHub Profile</h3>
@@ -744,12 +753,12 @@
         <div class="max-w-4xl mx-auto z-10">
             <h2 class="text-5xl md:text-8xl font-bold mb-8 tracking-tighter" id="contact-title">Let's work <br />
                 together.</h2>
-            <p class="text-xl text-gray-400 mb-12 max-w-2xl mx-auto reveal-footer-text delay-100">
+            <p class="text-xl text-gray-400 mb-12 max-w-2xl mx-auto reveal-footer-text">
                 有有趣的專案想法？或者只是想聊聊技術？<br>
                 歡迎隨時聯繫我或我的團隊。
             </p>
 
-            <div class="flex flex-col md:flex-row gap-6 justify-center items-center reveal-footer-text delay-200">
+            <div class="flex flex-col md:flex-row gap-6 justify-center items-center reveal-footer-text">
                 <a href="mailto:hi@hans0805.me"
                     class="px-8 py-4 bg-white text-black rounded-full font-bold text-lg magnetic">
                     Email Me
@@ -944,9 +953,10 @@
                   .to('.reveal-line', { scaleX: 1, duration: 1.2, ease: 'expo.inOut' }, '<0.2');
 
                 // Bento cards rise in 3D as they enter, in batches
+                // Don't put Tailwind delay-*/transition-all on these: a CSS transition-delay restarts on every
+                // GSAP frame, freezing the card until the tween ends, so cards appear to pop in out of order.
                 ScrollTrigger.batch('.gs-reveal', {
                     start: 'top 88%',
-                    once: true,
                     onEnter: (els) => gsap.to(els, {
                         autoAlpha: 1, y: 0, rotationX: 0, scale: 1,
                         duration: 1.2, stagger: 0.12, ease: 'power4.out'
@@ -1025,11 +1035,11 @@
             const sshEl = document.getElementById('ssh-cmd');
             const sshText = sshEl.textContent;
             sshEl.textContent = '';
+            let sshTyped = false;
             ScrollTrigger.create({
                 trigger: sshEl,
                 start: 'top 90%',
-                once: true,
-                onEnter: () => gsap.to(sshEl, {
+                onEnter: () => !sshTyped && (sshTyped = true) && gsap.to(sshEl, {
                     duration: 1.6, delay: 0.4,
                     scrambleText: { text: sshText, chars: '01<>/\\{}[]#$%', revealDelay: 0.3, speed: 0.6 }
                 })
@@ -1049,7 +1059,7 @@
                 scrollTrigger: { trigger: '#contact', start: 'clamp(top 80%)', end: 'clamp(top 25%)', scrub: 1 }
             });
             gsap.fromTo('.reveal-footer-text', { y: 60, autoAlpha: 0 }, {
-                scrollTrigger: { trigger: '#contact', start: 'clamp(top 55%)', once: true },
+                scrollTrigger: { trigger: '#contact', start: 'clamp(top 55%)' },
                 y: 0, autoAlpha: 1, stagger: 0.12, duration: 1.2, ease: 'power3.out'
             });
             gsap.fromTo('#outline-marquee', { xPercent: 0 }, {

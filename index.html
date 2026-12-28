@@ -275,19 +275,25 @@
             pointer-events: none;
         }
 
-        #bg-orbs {
+        /* Fixed background photo; taller than the viewport so it can drift as the page scrolls */
+        #bg-image {
             position: fixed;
-            inset: 0;
+            /* Overhang equally above and below the viewport so the photo starts vertically centered */
+            top: -15vh;
+            left: 0;
+            width: 100%;
+            height: 130vh;
             z-index: 0;
             pointer-events: none;
-            overflow: hidden;
-        }
-        .orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(90px);
-            opacity: 0.35;
+            background: url('img/bg.jpg') center center / cover no-repeat;
+            opacity: 0.5;
             will-change: transform;
+        }
+        #bg-image::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
         }
 
         #cursor-ring,
@@ -365,15 +371,11 @@
         }, 6000);
     </script>
 
-    <!-- Scroll progress / cursor / ambient orbs -->
+    <!-- Scroll progress / cursor / background photo -->
     <div id="scroll-progress" aria-hidden="true"></div>
     <div id="cursor-ring" aria-hidden="true"></div>
     <div id="cursor-dot" aria-hidden="true"></div>
-    <div id="bg-orbs" aria-hidden="true">
-        <div class="orb" style="width:520px;height:520px;background:#3b82f6;top:-10%;left:-10%"></div>
-        <div class="orb" style="width:440px;height:440px;background:#a855f7;top:40%;right:-12%"></div>
-        <div class="orb" style="width:380px;height:380px;background:#ec4899;bottom:-10%;left:30%"></div>
-    </div>
+    <div id="bg-image" aria-hidden="true"></div>
 
     <!-- About Section (Bento Grid Style) -->
     <section id="about" class="pt-8 pb-24 px-6 relative z-10">
@@ -751,31 +753,33 @@
             <div class="outline-marquee" id="outline-marquee">HANS · BACKEND · DEVELOPER · HANS · BACKEND · DEVELOPER ·</div>
         </div>
         <div class="max-w-4xl mx-auto z-10">
-            <h2 class="text-5xl md:text-8xl font-bold mb-8 tracking-tighter" id="contact-title">Let's work <br />
-                together.</h2>
+            <h2 class="text-5xl md:text-8xl font-bold mb-8 tracking-tighter" id="contact-title">Let's work<br />together.</h2>
             <p class="text-xl text-gray-400 mb-12 max-w-2xl mx-auto reveal-footer-text">
                 有有趣的專案想法？或者只是想聊聊技術？<br>
                 歡迎隨時聯繫我或我的團隊。
             </p>
 
             <div class="flex flex-col md:flex-row gap-6 justify-center items-center reveal-footer-text">
+                <a href="https://sponsor.hans0805.me/" target="_blank" rel="noopener noreferrer"
+                    class="w-64 md:w-auto px-8 py-4 bg-white text-black rounded-full font-bold text-lg flex items-center justify-center gap-2 magnetic">
+                    Buy Me a Coffee <i data-lucide="coffee" class="w-4 h-4"></i>
+                </a>
                 <a href="mailto:hi@hans0805.me"
-                    class="px-8 py-4 bg-white text-black rounded-full font-bold text-lg magnetic">
-                    Email Me
+                    class="w-64 md:w-auto px-8 py-4 glass-panel rounded-full font-bold text-lg hover:bg-white/10 transition-colors flex items-center justify-center gap-2 magnetic">
+                    Email Me <i data-lucide="mail" class="w-4 h-4"></i>
                 </a>
                 <a href="./me.pdf" target="_blank"
-                    class="px-8 py-4 glass-panel rounded-full font-bold text-lg hover:bg-white/10 transition-colors flex items-center gap-2 magnetic">
+                    class="w-64 md:w-auto px-8 py-4 glass-panel rounded-full font-bold text-lg hover:bg-white/10 transition-colors flex items-center justify-center gap-2 magnetic">
                     View Resume <i data-lucide="users" class="w-4 h-4"></i>
-                </a>
-                <a href="https://sponsor.hans0805.me/" target="_blank" rel="noopener noreferrer"
-                    class="px-8 py-4 glass-panel rounded-full font-bold text-lg hover:bg-white/10 transition-colors flex items-center gap-2 magnetic">
-                    Buy Me a Coffee <i data-lucide="coffee" class="w-4 h-4"></i>
                 </a>
             </div>
         </div>
 
         <p class="absolute inset-x-0 bottom-8 text-center text-xs text-gray-600">
             © 2026 Hans. Built with ❤️ & ☕️.
+            <br>
+            Background by <a href="https://x.com/unseenai" target="_blank" rel="noopener noreferrer"
+                class="underline underline-offset-2 hover:text-gray-300 transition-colors">@unseenai</a>
         </p>
     </section>
 
@@ -1000,30 +1004,12 @@
                 scrollTrigger: { start: 0, end: 'max', scrub: 0.3 }
             });
 
-            // ---- Ambient orbs: random drift + scroll parallax ----
-            gsap.utils.toArray('.orb').forEach((orb, i) => {
-                gsap.to(orb, {
-                    x: 'random(-160, 160)', y: 'random(-120, 120)', scale: 'random(0.8, 1.25)',
-                    duration: 'random(7, 12)', ease: 'sine.inOut',
-                    repeat: -1, yoyo: true, repeatRefresh: true
-                });
-                gsap.to(orb, {
-                    yPercent: (i % 2 ? -1 : 1) * 60, ease: 'none',
-                    scrollTrigger: { start: 0, end: 'max', scrub: 1 }
-                });
-            });
-
-            // ---- Bento grid skews with scroll velocity ----
-            const skewTo = gsap.quickTo('#bento', 'skewY', { duration: 0.5, ease: 'power3' });
-            const settleSkew = gsap.delayedCall(0.12, () => skewTo(0)).pause();
-            ScrollTrigger.create({
-                trigger: '#bento',
-                start: 'top bottom',
-                end: 'bottom top',
-                onUpdate: (self) => {
-                    skewTo(gsap.utils.clamp(-4, 4, self.getVelocity() / -350));
-                    settleSkew.restart(true);
-                }
+            // ---- Background photo drifts slowly with scroll (parallax) ----
+            gsap.to('#bg-image', {
+                // Use only the bottom overhang, so the photo never leaves a gap at the viewport edge
+                y: () => -(document.getElementById('bg-image').offsetHeight - window.innerHeight) / 2,
+                ease: 'none',
+                scrollTrigger: { start: 0, end: 'max', scrub: 1, invalidateOnRefresh: true }
             });
 
             // ---- Small looping details ----
@@ -1052,11 +1038,14 @@
             ghCard?.addEventListener('mouseenter', onGhEnter);
 
             // ---- Contact: split headline rises with scroll ----
-            const contactSplit = SplitText.create('#contact-title', { type: 'chars, lines', mask: 'lines' });
-            gsap.from(contactSplit.chars, {
-                yPercent: 120, rotation: 8, stagger: 0.025, ease: 'power3.out',
-                // clamp() keeps the range reachable — this page is short, so 'top 25%' may be past max scroll
-                scrollTrigger: { trigger: '#contact', start: 'clamp(top 80%)', end: 'clamp(top 25%)', scrub: 1 }
+            // autoSplit re-splits on resize/font load, so line breaks (and centering) match the current width
+            SplitText.create('#contact-title', {
+                type: 'chars, lines', mask: 'lines', autoSplit: true,
+                onSplit: (self) => gsap.from(self.chars, {
+                    yPercent: 120, rotation: 8, stagger: 0.025, ease: 'power3.out',
+                    // clamp() keeps the range reachable — this page is short, so 'top 25%' may be past max scroll
+                    scrollTrigger: { trigger: '#contact', start: 'clamp(top 80%)', end: 'clamp(top 25%)', scrub: 1 }
+                })
             });
             gsap.fromTo('.reveal-footer-text', { y: 60, autoAlpha: 0 }, {
                 scrollTrigger: { trigger: '#contact', start: 'clamp(top 55%)' },
@@ -1069,7 +1058,6 @@
 
             return () => {
                 ghCard?.removeEventListener('mouseenter', onGhEnter);
-                skewTo(0);
             };
         });
 
